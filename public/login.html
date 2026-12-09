@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in · Medli Amp</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-page">
+    <main class="login-shell">
+      <section class="login-panel" aria-labelledby="login-title">
+        <div class="login-brand brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M12 3L4 9v12h5v-7h6v7h5V9z" />
+            </svg>
+          </div>
+          <span>Medli Amp</span>
+        </div>
+
+        <div class="login-heading">
+          <span class="status-pill ok"
+            ><span class="login-status-dot"></span>Server online</span
+          >
+          <h1 id="login-title">Welcome back</h1>
+          <p class="muted">Sign in to manage this device and its services.</p>
+        </div>
+
+        <form id="login-form" class="login-form">
+          <label class="form-field">
+            <span>Username</span>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              required
+              autofocus
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Password</span>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+
+          <p
+            id="login-error"
+            class="login-error"
+            role="alert"
+            aria-live="polite"
+          ></p>
+          <button id="login-button" class="login-button" type="submit">
+            Sign in
+          </button>
+        </form>
+      </section>
+
+      <p class="login-footer muted">
+        Secure access to your Medli Amp workspace
+      </p>
+    </main>
+    <script type="module" src="/login.js"></script>
+  </body>
+</html>

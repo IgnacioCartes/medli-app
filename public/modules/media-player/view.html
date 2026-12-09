@@ -1,0 +1,50 @@
+<div class="widget-card audio-module">
+  <div class="widget-header">
+    <div>
+      <h2 class="widget-title">Media Player</h2>
+      <p id="audio-meta" class="muted widget-meta">
+        Audio and video uploaded through File Share
+      </p>
+    </div>
+    <button id="audio-refresh-btn" class="btn">Refresh</button>
+  </div>
+
+  <nav
+    id="audio-breadcrumbs"
+    class="files-breadcrumbs"
+    aria-label="Current media folder"
+  ></nav>
+  <div id="audio-folders" class="audio-folders"></div>
+  <div id="audio-empty" class="empty-state muted hidden">
+    No playable media files in this folder.
+  </div>
+  <div id="audio-tracks" class="audio-track-list"></div>
+
+  <div class="audio-player-panel">
+    <div class="audio-now-playing">
+      <span class="audio-note" aria-hidden="true">▶</span>
+      <div>
+        <div id="audio-current-title" class="service-title">
+          Select a media file
+        </div>
+        <div id="audio-current-folder" class="muted widget-meta">
+          Nothing playing
+        </div>
+      </div>
+    </div>
+    <div class="media-player">
+      <audio id="audio-player" controls preload="metadata"></audio>
+      <video
+        id="video-player"
+        class="hidden"
+        controls
+        preload="metadata"
+        playsinline
+      ></video>
+    </div>
+    <label class="audio-autoplay">
+      <input id="audio-autoplay" type="checkbox" checked />
+      Play next automatically
+    </label>
+  </div>
+</div>

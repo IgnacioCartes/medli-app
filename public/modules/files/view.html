@@ -1,0 +1,54 @@
+<div class="widget-card">
+  <div class="widget-header">
+    <div>
+      <h2 class="widget-title">File Share</h2>
+      <p id="files-meta" class="muted widget-meta">
+        Drop files here to share across your local network
+      </p>
+    </div>
+    <div class="service-actions">
+      <button id="new-folder-btn" class="btn">New folder</button>
+      <button id="files-refresh-btn" class="btn">Refresh</button>
+    </div>
+  </div>
+
+  <nav
+    id="files-breadcrumbs"
+    class="files-breadcrumbs"
+    aria-label="Current folder"
+  ></nav>
+
+  <div
+    id="file-dropzone"
+    class="dropzone"
+    tabindex="0"
+    role="button"
+    aria-label="Upload files"
+  >
+    <input id="file-input" type="file" multiple hidden />
+    <div class="dropzone-title">
+      Drag &amp; drop files here, or click to select
+    </div>
+    <div id="dropzone-sub" class="dropzone-sub muted">
+      Binary-safe streaming upload to this device
+    </div>
+  </div>
+
+  <div id="upload-status" class="upload-status hidden">
+    <div class="upload-status-row">
+      <span id="upload-label">Uploading...</span>
+      <span id="upload-percent" class="muted">0%</span>
+    </div>
+    <div class="progress">
+      <div id="upload-progress-bar" class="progress-bar"></div>
+    </div>
+  </div>
+
+  <div class="table-head files-head">
+    <span>NAME</span>
+    <span>SIZE</span>
+    <span>MODIFIED</span>
+    <span class="align-right">ACTIONS</span>
+  </div>
+  <div id="files-list" class="services-table"></div>
+</div>

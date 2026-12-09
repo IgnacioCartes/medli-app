@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medli Amp</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M12 3L4 9v12h5v-7h6v7h5V9z" />
+            </svg>
+          </div>
+          <span class="brand-name">Medli Amp</span>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="home">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+              />
+            </svg>
+            <span>Home</span>
+          </button>
+
+          <div class="nav-section">APPS &amp; SERVICES</div>
+
+          <button class="nav-item" data-view="modules">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+              />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+            <span>Modules</span>
+          </button>
+
+          <div id="dynamic-nav"></div>
+
+          <div class="nav-section">SYSTEM</div>
+          <button class="nav-item" data-view="stats">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19V9"></path>
+              <path d="M10 19V5"></path>
+              <path d="M16 19v-7"></path>
+              <path d="M22 19V3"></path>
+            </svg>
+            <span>Stats</span>
+          </button>
+          <button class="nav-item" data-view="settings">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3"></circle>
+              <path
+                d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.14.38.36.72.65 1 .3.27.68.4 1.08.4H21v4h-.1A1.7 1.7 0 0 0 19.4 15z"
+              ></path>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="footer-row">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
+            <span id="device-meta" class="muted">Loading device...</span>
+          </div>
+          <button id="logout-btn" class="logout-button" type="button">
+            <svg
+              class="nav-icon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="search-pill">
+              <svg
+                class="muted-icon"
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                id="service-filter"
+                type="text"
+                placeholder="Filter services..."
+                aria-label="Filter services"
+              />
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="workspace-pill">
+              <span class="muted">Workspace /</span>
+              <strong id="workspace-host">this device</strong>
+            </div>
+            <span id="conn-badge" class="status-pill ok">Connected</span>
+            <button
+              id="refresh-btn"
+              class="icon-btn"
+              title="Refresh telemetry"
+              aria-label="Refresh telemetry"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <section id="view-home"></section>
+
+          <section id="view-stats" class="hidden">
+            <div id="status-banner" class="banner">
+              <span class="banner-dot"></span>
+              <span id="banner-text">Checking services...</span>
+              <span id="stats-subtitle" class="banner-sub muted"
+                >Loading system telemetry...</span
+              >
+            </div>
+
+            <div class="cards-grid">
+              <div class="card">
+                <div class="card-top">
+                  <span class="card-label">CPU load</span>
+                  <span id="cpu-pill" class="trend-pill neutral">-- cores</span>
+                </div>
+                <div id="cpu-value" class="card-value">--%</div>
+                <div class="progress">
+                  <div id="cpu-bar" class="progress-bar"></div>
+                </div>
+                <div id="cpu-sub" class="card-sub muted">-- cores</div>
+              </div>
+
+              <div class="card">
+                <div class="card-top">
+                  <span class="card-label">Memory in use</span>
+                  <span id="mem-pill" class="trend-pill neutral">--%</span>
+                </div>
+                <div id="mem-value" class="card-value">-- GB</div>
+                <div class="progress">
+                  <div id="mem-bar" class="progress-bar accent-indigo"></div>
+                </div>
+                <div id="mem-sub" class="card-sub muted">-- GB free</div>
+              </div>
+
+              <div class="card">
+                <div class="card-top">
+                  <span class="card-label">Storage in use</span>
+                  <span id="storage-pill" class="trend-pill neutral">--%</span>
+                </div>
+                <div id="storage-value" class="card-value">-- GB</div>
+                <div class="progress">
+                  <div
+                    id="storage-bar"
+                    class="progress-bar accent-indigo"
+                  ></div>
+                </div>
+                <div id="storage-sub" class="card-sub muted">
+                  -- GB available
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-top">
+                  <span class="card-label">Battery</span>
+                  <span id="bat-pill" class="trend-pill neutral">Power</span>
+                </div>
+                <div id="bat-value" class="card-value">--%</div>
+                <div class="progress">
+                  <div id="bat-bar" class="progress-bar"></div>
+                </div>
+                <div id="bat-sub" class="card-sub muted">
+                  Checking Termux API...
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-top">
+                  <span class="card-label">Runtime</span>
+                  <span id="runtime-pill" class="trend-pill up">Active</span>
+                </div>
+                <div id="uptime-value" class="card-value">--</div>
+                <div class="progress">
+                  <div
+                    class="progress-bar accent-indigo"
+                    style="width: 100%"
+                  ></div>
+                </div>
+                <div id="runtime-sub" class="card-sub muted">Node --</div>
+              </div>
+            </div>
+
+            <div class="widgets-grid">
+              <div class="widget-card">
+                <div class="widget-header">
+                  <h2 class="widget-title">Reach this device</h2>
+                  <span id="reach-port" class="muted widget-meta"
+                    >Port 8800</span
+                  >
+                </div>
+                <div id="reach-box" class="reach-grid muted">
+                  Detecting network interfaces...
+                </div>
+              </div>
+
+              <div class="widget-card">
+                <div class="widget-header">
+                  <h2 class="widget-title">Services</h2>
+                  <button id="view-all-modules-btn" class="link-btn">
+                    View All
+                  </button>
+                </div>
+                <div class="table-head">
+                  <span>SERVICE</span>
+                  <span>ROUTE</span>
+                  <span>STATUS</span>
+                  <span class="align-right">ACTIONS</span>
+                </div>
+                <div id="stats-services" class="services-table"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="view-modules" class="hidden">
+            <div class="widget-card">
+              <div class="widget-header">
+                <div>
+                  <h2 class="widget-title">Modules</h2>
+                  <p class="muted widget-meta">
+                    Isolated services registered from src/modules/
+                  </p>
+                </div>
+              </div>
+              <div class="table-head">
+                <span>SERVICE</span>
+                <span>ROUTE</span>
+                <span>STATUS</span>
+                <span class="align-right">ACTIONS</span>
+              </div>
+              <div id="modules-detail" class="services-table"></div>
+            </div>
+          </section>
+
+          <section id="view-settings" class="hidden">
+            <div class="settings-header">
+              <h1>Settings</h1>
+              <p class="muted">
+                Configure persistent options for Medli Amp and its modules.
+              </p>
+            </div>
+            <form id="settings-form" class="widget-card settings-card">
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <label for="files-max-upload-mb"
+                    >Maximum file upload size</label
+                  >
+                  <p class="muted">
+                    Largest individual file accepted by the Files module, in
+                    megabytes.
+                  </p>
+                  <code>FILES_MAX_UPLOAD_MB</code>
+                </div>
+                <div class="setting-control">
+                  <div class="number-input-wrap">
+                    <input
+                      id="files-max-upload-mb"
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                      inputmode="numeric"
+                    />
+                    <span>MB</span>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-actions">
+                <span id="settings-status" class="muted" role="status"></span>
+                <button id="settings-save" class="btn primary" type="submit">
+                  Save changes
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section id="view-module-host" class="hidden"></section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

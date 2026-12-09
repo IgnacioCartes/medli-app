@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { EventBus } from './event-bus.js';
-import type { HttpServer } from './http.js';
-import { createLogger } from './logger.js';
+import type { HttpServer } from '../server/http.js';
+import { createLogger } from '../system/logger.js';
 import type {
   ModuleContext,
   ModuleDefinition,
@@ -13,7 +13,7 @@ import type {
   ModuleSummary,
   RouteHandler,
   ServerConfig,
-} from './types.js';
+} from '../types.js';
 
 interface ManagedModule {
   definition: ModuleDefinition;

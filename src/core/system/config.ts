@@ -1,9 +1,14 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { AuthConfig, LogLevel, ServerConfig, TlsConfig } from './types.js';
+import type {
+  AuthConfig,
+  LogLevel,
+  ServerConfig,
+  TlsConfig,
+} from '../types.js';
 
 const CORE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const SRC_OR_DIST_DIR = path.resolve(CORE_DIR, '..');
+const SRC_OR_DIST_DIR = path.resolve(CORE_DIR, '..', '..');
 const ROOT_DIR = path.resolve(SRC_OR_DIST_DIR, '..');
 
 function parseLogLevel(value: string | undefined): LogLevel {

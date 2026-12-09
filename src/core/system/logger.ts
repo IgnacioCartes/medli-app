@@ -1,4 +1,4 @@
-import type { LogLevel, ModuleLogger } from './types.js';
+import type { LogLevel, ModuleLogger } from '../types.js';
 
 const LEVEL_PRIORITY: Record<LogLevel, number> = {
   debug: 10,

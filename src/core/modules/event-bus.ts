@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import type { EventBusLike, ModuleLogger } from './types.js';
+import type { EventBusLike, ModuleLogger } from '../types.js';
 
 /**
  * Lightweight pub/sub bus with listener error isolation so a failing subscriber

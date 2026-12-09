@@ -3,7 +3,7 @@ import https from 'node:https';
 import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import type { JwtService } from './jwt.js';
+import type { JwtService } from '../auth/jwt.js';
 
 import type {
   CredentialValidator,
@@ -14,7 +14,7 @@ import type {
   RouteOptions,
   ScopedRouter,
   TlsConfig,
-} from './types.js';
+} from '../types.js';
 
 interface CompiledRoute {
   method: HttpMethod;

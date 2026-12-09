@@ -1,5 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
-import type { AuthenticatedIdentity } from './types.js';
+import type { AuthenticatedIdentity } from '../types.js';
 
 const ALGORITHM = 'HS256';
 const ISSUER = 'medli-amp';

@@ -146,7 +146,7 @@ Its optional view is implemented by:
 
 ### Media Player
 
-`src/modules/media-player/index.ts` discovers supported audio and video in File Share storage and serves it with HTTP byte-range support for browser playback and seeking.
+`src/modules/media-player/index.ts` recursively discovers folders containing supported audio and video in File Share storage and serves media with HTTP byte-range support for browser playback and seeking. An optional raster image in each media folder is exposed as cover art, preferring conventional names such as `cover`, `folder`, `front`, or `poster`. The browser exposes a flat folder index and keeps its player mounted while switching between the index and a folder's contents.
 
 Its browser player is implemented by:
 

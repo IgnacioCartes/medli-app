@@ -794,11 +794,62 @@ body {
 }
 
 /* Media player module */
+.audio-browser-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.audio-browser-title {
+  margin: 0 0 3px;
+  font-size: 1rem;
+}
+
+.audio-folder-header {
+  justify-content: flex-start;
+}
+
+.audio-folder-detail-cover {
+  display: grid;
+  place-items: center;
+  flex: 0 0 92px;
+  width: 92px;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 1.8rem;
+}
+
+.audio-folder-detail-cover > * {
+  grid-area: 1 / 1;
+}
+
+.audio-folder-detail-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.audio-folder-heading {
+  min-width: 0;
+}
+
+.audio-folder-heading p {
+  overflow-wrap: anywhere;
+}
+
+.audio-back-btn {
+  flex: 0 0 auto;
+}
+
 .audio-folders {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .audio-folder,
@@ -812,22 +863,67 @@ body {
 
 .audio-folder {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  border-radius: 9px;
-  padding: 12px;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 10px;
   text-align: left;
+}
+
+.audio-folder-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.audio-folder-art > * {
+  grid-area: 1 / 1;
+}
+
+.audio-folder-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.audio-folder-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 1.4rem;
+}
+
+.audio-folder-icon.hidden {
+  display: none;
+}
+
+.audio-folder-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
-.audio-folder span:last-child {
+.audio-folder-info > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.audio-folder-counts {
+  margin-top: 4px;
+}
+
 .audio-folder:hover,
-.audio-track:hover {
+.audio-folder:focus-visible,
+.audio-track:hover,
+.audio-track:focus-visible {
   border-color: var(--accent);
   background: var(--surface-hover);
 }
@@ -977,6 +1073,15 @@ body {
 }
 
 @media (max-width: 760px) {
+  .audio-folder-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .audio-folders {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+
   .audio-player-panel {
     grid-template-columns: 1fr;
     gap: 10px;

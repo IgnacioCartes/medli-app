@@ -3,22 +3,52 @@
     <div>
       <h2 class="widget-title">Media Player</h2>
       <p id="audio-meta" class="muted widget-meta">
-        Audio and video uploaded through File Share
+        Discovering media folders…
       </p>
     </div>
     <button id="audio-refresh-btn" class="btn">Refresh</button>
   </div>
 
-  <nav
-    id="audio-breadcrumbs"
-    class="files-breadcrumbs"
-    aria-label="Current media folder"
-  ></nav>
-  <div id="audio-folders" class="audio-folders"></div>
-  <div id="audio-empty" class="empty-state muted hidden">
-    No playable media files in this folder.
-  </div>
-  <div id="audio-tracks" class="audio-track-list"></div>
+  <section id="audio-library-view" aria-labelledby="audio-library-title">
+    <div class="audio-browser-header">
+      <div>
+        <h3 id="audio-library-title" class="audio-browser-title">
+          Media folders
+        </h3>
+        <p class="muted widget-meta">
+          Albums, seasons, and other folders containing playable media
+        </p>
+      </div>
+    </div>
+    <div id="audio-folders" class="audio-folders"></div>
+    <div id="audio-library-empty" class="empty-state muted hidden">
+      No folders with playable media were found.
+    </div>
+  </section>
+
+  <section
+    id="audio-folder-view"
+    class="hidden"
+    aria-labelledby="audio-folder-title"
+  >
+    <div class="audio-browser-header audio-folder-header">
+      <button id="audio-back-btn" class="btn audio-back-btn" type="button">
+        ← All media folders
+      </button>
+      <div class="audio-folder-detail-cover" aria-hidden="true">
+        <img id="audio-folder-cover" class="hidden" alt="" />
+        <span id="audio-folder-cover-fallback">📁</span>
+      </div>
+      <div class="audio-folder-heading">
+        <h3 id="audio-folder-title" class="audio-browser-title"></h3>
+        <p id="audio-folder-path" class="muted widget-meta"></p>
+      </div>
+    </div>
+    <div id="audio-tracks" class="audio-track-list"></div>
+    <div id="audio-folder-empty" class="empty-state muted hidden">
+      No playable media files remain in this folder.
+    </div>
+  </section>
 
   <div class="audio-player-panel">
     <div class="audio-now-playing">

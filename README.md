@@ -6,7 +6,7 @@ Medli Amp is a lightweight local media server for Node.js and Android/Termux. It
 
 - Upload and organize local audio and video files
 - Play media in the browser with byte-range streaming and seeking
-- Browse nested folders and automatically continue to the next item
+- Discover every media-containing folder and automatically continue to the next item
 - Support common MP3, FLAC, AAC, Ogg, Opus, WAV, MP4, and WebM formats
 - Protect the library with SQLite-backed authentication
 - Monitor system, CPU, memory, storage, battery, and network telemetry
@@ -69,9 +69,10 @@ medli-amp/
 ## Media workflow
 
 1. Open **Files** and upload audio or video into the library.
-2. Create folders to organize albums, artists, shows, or films.
-3. Open **Media** to browse and play supported files.
-4. Use the native browser controls to seek, change volume, or enter fullscreen.
+2. Create folders to organize albums, artists, shows, or films. Optionally add a JPEG, PNG, WebP, GIF, or AVIF image to a media folder for cover art.
+3. Open **Media** to see every folder containing playable files, regardless of nesting depth.
+4. Select a folder to browse its media while the persistent player remains available.
+5. Use the native browser controls to seek, change volume, or enter fullscreen.
 
 Media is stored under `data/modules/files/` by default. Runtime data is ignored by Git.
 

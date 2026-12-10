@@ -12,6 +12,34 @@ interface MediaItem {
   mediaType: 'audio' | 'video';
 }
 
+interface MediaFolder {
+  name: string;
+  path: string;
+  parentPath: string;
+  coverPath: string | null;
+  itemCount: number;
+  audioCount: number;
+  videoCount: number;
+}
+
+const IMAGE_MIME_TYPES: Record<string, string> = {
+  '.avif': 'image/avif',
+  '.gif': 'image/gif',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+
+const PREFERRED_COVER_NAMES = [
+  'cover',
+  'folder',
+  'front',
+  'poster',
+  'album',
+  'thumbnail',
+];
+
 const MEDIA_MIME_TYPES: Record<string, string> = {
   '.aac': 'audio/aac',
   '.flac': 'audio/flac',
@@ -70,6 +98,99 @@ function getMediaMimeType(filename: string): string | null {
   return MEDIA_MIME_TYPES[path.extname(filename).toLowerCase()] ?? null;
 }
 
+function getImageMimeType(filename: string): string | null {
+  return IMAGE_MIME_TYPES[path.extname(filename).toLowerCase()] ?? null;
+}
+
+function selectCoverFilename(filenames: string[]): string | null {
+  return (
+    filenames.sort((a, b) => {
+      const aName = path.basename(a, path.extname(a)).toLowerCase();
+      const bName = path.basename(b, path.extname(b)).toLowerCase();
+      const aPriority = PREFERRED_COVER_NAMES.indexOf(aName);
+      const bPriority = PREFERRED_COVER_NAMES.indexOf(bName);
+      const normalizedAPriority =
+        aPriority < 0 ? Number.MAX_SAFE_INTEGER : aPriority;
+      const normalizedBPriority =
+        bPriority < 0 ? Number.MAX_SAFE_INTEGER : bPriority;
+      if (normalizedAPriority !== normalizedBPriority) {
+        return normalizedAPriority - normalizedBPriority;
+      }
+      return a.localeCompare(b, undefined, {
+        sensitivity: 'base',
+        numeric: true,
+      });
+    })[0] ?? null
+  );
+}
+
+async function scanMediaFolders(
+  directory: string,
+  relativePath = '',
+): Promise<MediaFolder[]> {
+  const entries = await fs
+    .readdir(directory, { withFileTypes: true })
+    .catch(() => null);
+  if (!entries) return [];
+
+  let audioCount = 0;
+  let videoCount = 0;
+  const imageFilenames: string[] = [];
+  const childDirectories: Array<{ name: string; path: string }> = [];
+
+  for (const entry of entries) {
+    if (entry.name.startsWith('.tmp-') || entry.isSymbolicLink()) continue;
+    if (entry.isDirectory()) {
+      childDirectories.push({
+        name: entry.name,
+        path: path.join(directory, entry.name),
+      });
+      continue;
+    }
+    if (!entry.isFile()) continue;
+    if (getImageMimeType(entry.name)) imageFilenames.push(entry.name);
+    const mimeType = getMediaMimeType(entry.name);
+    if (!mimeType) continue;
+    if (mimeType.startsWith('video/')) videoCount++;
+    else audioCount++;
+  }
+
+  const folders: MediaFolder[] = [];
+  const itemCount = audioCount + videoCount;
+  if (itemCount > 0) {
+    const separatorIndex = relativePath.lastIndexOf('/');
+    const coverFilename = selectCoverFilename(imageFilenames);
+    folders.push({
+      name: relativePath
+        ? relativePath.slice(separatorIndex + 1)
+        : 'File Share root',
+      path: relativePath,
+      parentPath:
+        separatorIndex >= 0 ? relativePath.slice(0, separatorIndex) : '',
+      coverPath: coverFilename
+        ? relativePath
+          ? `${relativePath}/${coverFilename}`
+          : coverFilename
+        : null,
+      itemCount,
+      audioCount,
+      videoCount,
+    });
+  }
+
+  childDirectories.sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+  );
+  for (const child of childDirectories) {
+    const childRelativePath = relativePath
+      ? `${relativePath}/${child.name}`
+      : child.name;
+    folders.push(...(await scanMediaFolders(child.path, childRelativePath)));
+  }
+
+  return folders;
+}
+
 function parseRange(
   header: string,
   size: number,
@@ -109,6 +230,22 @@ const mediaPlayerModule: ModuleDefinition = {
     filesDir = path.resolve(ctx.config.dataDir, 'modules', 'files');
     await fs.mkdir(filesDir, { recursive: true });
 
+    ctx.router.get('/library', async (reqCtx) => {
+      const folders = await scanMediaFolders(filesDir);
+      folders.sort((a, b) => {
+        const nameComparison = a.name.localeCompare(b.name, undefined, {
+          sensitivity: 'base',
+          numeric: true,
+        });
+        if (nameComparison !== 0) return nameComparison;
+        return a.path.localeCompare(b.path, undefined, {
+          sensitivity: 'base',
+          numeric: true,
+        });
+      });
+      reqCtx.json({ folders });
+    });
+
     ctx.router.get('/', async (reqCtx) => {
       const relativePath = normalizeRelativePath(
         reqCtx.query.get('path') ?? '',
@@ -128,6 +265,7 @@ const mediaPlayerModule: ModuleDefinition = {
 
       const entries = await fs.readdir(directory, { withFileTypes: true });
       const folders: string[] = [];
+      const imageFilenames: string[] = [];
       const tracks: MediaItem[] = [];
       for (const entry of entries) {
         if (entry.name.startsWith('.tmp-') || entry.isSymbolicLink()) continue;
@@ -136,6 +274,7 @@ const mediaPlayerModule: ModuleDefinition = {
           continue;
         }
         if (!entry.isFile()) continue;
+        if (getImageMimeType(entry.name)) imageFilenames.push(entry.name);
         const mimeType = getMediaMimeType(entry.name);
         if (!mimeType) continue;
         const fullPath = path.join(directory, entry.name);
@@ -160,7 +299,50 @@ const mediaPlayerModule: ModuleDefinition = {
           numeric: true,
         }),
       );
-      reqCtx.json({ path: relativePath, folders, tracks });
+      const coverFilename = selectCoverFilename(imageFilenames);
+      const coverPath = coverFilename
+        ? relativePath
+          ? `${relativePath}/${coverFilename}`
+          : coverFilename
+        : null;
+      reqCtx.json({ path: relativePath, folders, tracks, coverPath });
+    });
+
+    ctx.router.get('/cover', async (reqCtx) => {
+      const relativePath = normalizeRelativePath(
+        reqCtx.query.get('path') ?? '',
+      );
+      const targetPath =
+        relativePath === null ? null : resolveSafePath(relativePath);
+      const mimeType = relativePath ? getImageMimeType(relativePath) : null;
+      if (!targetPath || !mimeType || !(await isInsideFiles(targetPath))) {
+        reqCtx.error('Cover image not found', 404);
+        return;
+      }
+
+      const stat = await fs.stat(targetPath).catch(() => null);
+      if (!stat?.isFile()) {
+        reqCtx.error('Cover image not found', 404);
+        return;
+      }
+
+      reqCtx.res.writeHead(200, {
+        'Cache-Control': 'no-store',
+        'Content-Length': stat.size,
+        'Content-Type': mimeType,
+        'X-Content-Type-Options': 'nosniff',
+      });
+
+      await new Promise<void>((resolve) => {
+        const stream = fsSync.createReadStream(targetPath);
+        stream.on('error', () => {
+          if (!reqCtx.res.writableEnded) reqCtx.res.destroy();
+          resolve();
+        });
+        stream.on('end', resolve);
+        reqCtx.res.on('close', resolve);
+        stream.pipe(reqCtx.res);
+      });
     });
 
     ctx.router.get('/stream', async (reqCtx) => {

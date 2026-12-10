@@ -124,9 +124,27 @@ export async function mount(container, ctx) {
 
       const info = document.createElement('span');
       info.className = 'audio-folder-info';
+      const nameRow = document.createElement('span');
+      nameRow.className = 'audio-folder-name-row';
       const name = document.createElement('span');
       name.className = 'service-title';
       name.textContent = folder.name;
+      const mediaType = document.createElement('span');
+      mediaType.className = 'audio-folder-media-type';
+      if (folder.audioCount && folder.videoCount) {
+        mediaType.textContent = '♫ + ▶';
+        mediaType.setAttribute('aria-label', 'Music and video');
+        mediaType.title = 'Music and video';
+      } else if (folder.videoCount) {
+        mediaType.textContent = '▶';
+        mediaType.setAttribute('aria-label', 'Video only');
+        mediaType.title = 'Video only';
+      } else {
+        mediaType.textContent = '♫';
+        mediaType.setAttribute('aria-label', 'Music only');
+        mediaType.title = 'Music only';
+      }
+      nameRow.append(name, mediaType);
       const parent = document.createElement('span');
       parent.className = 'muted widget-meta audio-folder-path';
       parent.textContent = folder.parentPath || 'File Share root';
@@ -138,7 +156,7 @@ export async function mount(container, ctx) {
       if (folder.videoCount)
         mediaTypes.push(pluralize(folder.videoCount, 'video item'));
       counts.textContent = mediaTypes.join(' · ');
-      info.append(name, parent, counts);
+      info.append(nameRow, parent, counts);
       button.append(art, info);
       button.addEventListener('click', () => void loadFolder(folder));
       folderList.appendChild(button);

@@ -12,6 +12,7 @@
     "dev": "tsx watch src/main.ts",
     "start:native": "tsx src/main.ts",
     "ssh": "ssh phoneserver",
+    "termux:setup": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && npm run build && ssh phoneserver \"mkdir -p ~/medli-amp/scripts\" && scp -r dist public package.json package-lock.json phoneserver:~/medli-amp/ && scp scripts/setup-termux-pm2.sh phoneserver:~/medli-amp/scripts/ && ssh -t phoneserver \"bash ~/medli-amp/scripts/setup-termux-pm2.sh ~/medli-amp\"",
     "termux:deploy": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && npm run build && ssh phoneserver \"rm -rf ~/medli-amp/dist ~/medli-amp/public\" && scp -r dist public package.json package-lock.json phoneserver:~/medli-amp/ && ssh phoneserver \"export PATH=/data/data/com.termux/files/usr/bin:\\$PATH && HOST=0.0.0.0 ALLOW_INSECURE_NETWORK=true pm2 restart medli-amp --update-env\""
   },
   "engines": {

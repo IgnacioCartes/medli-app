@@ -24,15 +24,30 @@ npm run security:check
 
 ## Termux deployment
 
-The repository includes an `INFO.md` guide for configuring passwordless SSH to a Termux device through an SSH host alias named `phoneserver`.
-
-Once SSH and PM2 are configured:
+Configure SSH access to the Termux device through an SSH host alias named `phoneserver`. On the device, install Node.js 24 or newer and start the SSH server:
 
 ```sh
-npm run deploy
+pkg install nodejs openssh
+sshd
 ```
 
-The deployment script:
+For the first deployment, run:
+
+```sh
+npm run termux:setup
+```
+
+This builds and copies the application, installs PM2 when necessary, and interactively asks for the initial administrator credentials and the absolute paths of the TLS certificate and private key on the Termux device. It creates and saves the `medli-amp` PM2 process. The optional Termux:Boot integration writes `~/.termux/boot/medli-amp.sh`; it takes effect after the separate Termux:Boot Android app is installed and opened once.
+
+The PM2 dump contains the process environment, including the authentication password. Protect the Termux account and its `~/.pm2` directory.
+
+For later deployments, run:
+
+```sh
+npm run termux:deploy
+```
+
+The deployment command:
 
 1. Deletes the local `dist/` directory.
 2. Compiles TypeScript.
@@ -40,7 +55,7 @@ The deployment script:
 4. Copies `dist/`, `public/`, `package.json`, and `package-lock.json` to `~/medli-amp/`.
 5. Restarts the `medli-amp` process through PM2 with `HOST=0.0.0.0`, `ALLOW_INSECURE_NETWORK=true`, and `--update-env`.
 
-The remote environment must provide Node.js 24 or newer and a PM2 process named `medli-amp`. On a fresh install, that process must provide `AUTH_USERNAME` and `AUTH_PASSWORD` to seed its first database user. Because the deployment command enables LAN listening, it must also have `TLS_CERT` and `TLS_KEY` configured. Medli Amp refuses direct network binding without a database user and TLS.
+The setup script creates the required `medli-amp` PM2 process with `AUTH_USERNAME`, `AUTH_PASSWORD`, `TLS_CERT`, and `TLS_KEY`. Because deployment enables LAN listening, the certificate must be valid for the address clients use to reach the device. Medli Amp refuses direct network binding without TLS.
 
 ## Persistent data warning
 
@@ -138,4 +153,4 @@ Recommended precautions:
 - Database initialization creates the current schema, but versioned migrations are not yet implemented.
 - Frontend assets are served directly without hashing or bundling.
 - Static assets do not currently set explicit cache-control headers.
-- The deployment script assumes the `phoneserver` SSH alias and `medli-amp` PM2 process already exist.
+- The setup and deployment commands assume an SSH host alias named `phoneserver` exists; later deployments also assume `npm run termux:setup` has created the PM2 process.

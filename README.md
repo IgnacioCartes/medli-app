@@ -45,7 +45,8 @@ Other useful commands:
 | `npm start`              | Run the compiled application                     |
 | `npm run start:native`   | Run `src/main.ts` directly                       |
 | `npm run ssh`            | Connect to the configured `phoneserver` SSH host |
-| `npm run termux:deploy`  | Build and deploy the application to Termux       |
+| `npm run termux:setup`   | Bootstrap the Termux PM2 process                 |
+| `npm run termux:deploy`  | Build and deploy later application updates       |
 
 ## Project structure
 

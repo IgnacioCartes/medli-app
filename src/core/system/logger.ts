@@ -7,6 +7,14 @@ const LEVEL_PRIORITY: Record<LogLevel, number> = {
   error: 40,
 };
 
+const ANSI_RESET = '\u001b[0m';
+const LEVEL_COLOR: Record<LogLevel, string> = {
+  debug: '\u001b[90m',
+  info: '\u001b[36m',
+  warn: '\u001b[33m',
+  error: '\u001b[31m',
+};
+
 export function createLogger(
   scope: string,
   minLevel: LogLevel = 'info',
@@ -17,12 +25,15 @@ export function createLogger(
     if (LEVEL_PRIORITY[level] < minPriority) return;
     const timestamp = new Date().toISOString();
     const prefix = `${timestamp} [${level.toUpperCase()}] [${scope}]`;
+    const formattedPrefix = process.stdout.isTTY
+      ? `${LEVEL_COLOR[level]}${prefix}${ANSI_RESET}`
+      : prefix;
     if (level === 'error') {
-      console.error(prefix, message, ...args);
+      console.error(formattedPrefix, message, ...args);
     } else if (level === 'warn') {
-      console.warn(prefix, message, ...args);
+      console.warn(formattedPrefix, message, ...args);
     } else {
-      console.log(prefix, message, ...args);
+      console.log(formattedPrefix, message, ...args);
     }
   };
 

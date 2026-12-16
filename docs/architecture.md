@@ -127,7 +127,9 @@ The browser application uses plain HTML, CSS, and JavaScript:
 - `public/styles.css` provides shared styles.
 - `public/modules/<id>/view.js` provides an optional module view.
 
-The dashboard refreshes `/api/system` and `/api/modules` every five seconds. A module appears in the service tables whenever it is registered. It appears in the sidebar only when its summary includes a UI entry.
+The dashboard refreshes `/api/system` and `/api/modules` every five seconds. A module appears in the service tables whenever it is registered. It appears under Apps & Services in the sidebar only when its summary includes a UI entry.
+
+Home is a configurable alias for one UI-capable module. The selected module ID is persisted as `HOME_MODULE_ID` in the settings table and defaults to `media-player` for backward compatibility. Selecting a module for Home does not remove its normal Apps & Services link.
 
 The module manager determines the UI entry by checking for `public/modules/<id>/view.js`. The browser dynamically imports that file and calls its `mount()` export. When the user navigates away, it calls `unmount()` if provided.
 

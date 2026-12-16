@@ -712,6 +712,12 @@ body {
   align-items: center;
 }
 
+.setting-row + .setting-row {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
 .setting-copy label {
   display: block;
   margin-bottom: 5px;
@@ -726,6 +732,22 @@ body {
 .setting-copy code {
   color: var(--indigo);
   font-size: 0.75rem;
+}
+
+.setting-control select {
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  outline: 0;
+  font: inherit;
+}
+
+.setting-control select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .number-input-wrap {

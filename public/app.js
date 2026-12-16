@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 let cachedModules = [];
 let currentView = 'home';
 let activeModuleView = null;
+let homeModuleId = 'media-player';
 let lastNavSignature = '';
 
 function formatBytesGB(bytes) {
@@ -42,12 +43,13 @@ async function setActiveView(viewName) {
   }
 
   if (isHomeView || isModuleView) {
-    const modId = isHomeView ? 'media-player' : viewName.slice(4);
+    const modId = isHomeView ? homeModuleId : viewName.slice(4);
     const mod = cachedModules.find((m) => m.id === modId);
     const host = isHomeView ? $('view-home') : $('view-module-host');
     if (!mod || !mod.uiEntry) {
-      host.innerHTML =
-        '<div class="widget-card muted">Module view unavailable.</div>';
+      host.innerHTML = isHomeView
+        ? `<div class="widget-card muted">The configured Home service (${homeModuleId}) is unavailable. Choose another service in Settings.</div>`
+        : '<div class="widget-card muted">Module view unavailable.</div>';
       return;
     }
     try {
@@ -78,10 +80,10 @@ function moduleNavIcon(moduleId) {
 }
 
 function renderDynamicNav(modules) {
-  const uiModules = modules.filter(
-    (m) => Boolean(m.uiEntry) && m.id !== 'media-player',
-  );
-  const signature = uiModules.map((m) => `${m.id}:${m.navLabel}`).join('|');
+  const uiModules = modules.filter((m) => Boolean(m.uiEntry));
+  const signature = uiModules
+    .map((m) => `${m.id}:${m.navLabel}:${m.status}:${m.uiEntry}`)
+    .join('|');
   if (signature === lastNavSignature) return;
   lastNavSignature = signature;
 
@@ -188,6 +190,33 @@ function renderModulesList() {
   }
 }
 
+function populateHomeModuleSelect(selectedId) {
+  const select = $('home-module-id');
+  select.innerHTML = '';
+
+  const uiModules = cachedModules.filter((mod) => Boolean(mod.uiEntry));
+  const selectedModule = uiModules.find((mod) => mod.id === selectedId);
+  if (!selectedModule) {
+    const option = document.createElement('option');
+    option.value = selectedId;
+    option.textContent = `${selectedId} (unavailable)`;
+    option.disabled = true;
+    select.appendChild(option);
+  }
+
+  for (const mod of uiModules) {
+    const option = document.createElement('option');
+    option.value = mod.id;
+    option.textContent =
+      mod.status === 'running'
+        ? mod.navLabel || mod.name
+        : `${mod.navLabel || mod.name} (${mod.status})`;
+    option.disabled = mod.status !== 'running' && mod.id !== selectedId;
+    select.appendChild(option);
+  }
+  select.value = selectedId;
+}
+
 async function loadSettings() {
   const status = $('settings-status');
   status.textContent = 'Loading…';
@@ -195,6 +224,8 @@ async function loadSettings() {
     const response = await fetch('/api/settings');
     if (!response.ok) throw new Error('Could not load settings');
     const { settings } = await response.json();
+    homeModuleId = settings.HOME_MODULE_ID || 'media-player';
+    populateHomeModuleSelect(homeModuleId);
     $('files-max-upload-mb').value = settings.FILES_MAX_UPLOAD_MB;
     status.textContent = '';
   } catch (err) {
@@ -207,6 +238,7 @@ async function loadSettings() {
 async function saveSettings(event) {
   event.preventDefault();
   const input = $('files-max-upload-mb');
+  const homeSelect = $('home-module-id');
   const saveButton = $('settings-save');
   const status = $('settings-status');
   const value = Number(input.value);
@@ -224,13 +256,19 @@ async function saveSettings(event) {
     const response = await fetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ FILES_MAX_UPLOAD_MB: value }),
+      body: JSON.stringify({
+        FILES_MAX_UPLOAD_MB: value,
+        HOME_MODULE_ID: homeSelect.value,
+      }),
     });
     const result = await response.json();
     if (!response.ok)
       throw new Error(result.error || 'Could not save settings');
     input.value = result.settings.FILES_MAX_UPLOAD_MB;
+    homeModuleId = result.settings.HOME_MODULE_ID;
+    populateHomeModuleSelect(homeModuleId);
     status.textContent = 'Changes saved and applied.';
+    if (currentView === 'home') await setActiveView('home');
     status.className = 'settings-status success';
   } catch (err) {
     status.textContent =
@@ -376,5 +414,7 @@ $('refresh-btn').addEventListener('click', refreshAll);
 $('logout-btn').addEventListener('click', logout);
 $('settings-form').addEventListener('submit', saveSettings);
 
-void refreshAll().then(() => setActiveView('home'));
+void refreshAll()
+  .then(loadSettings)
+  .then(() => setActiveView('home'));
 setInterval(refreshAll, 5000);

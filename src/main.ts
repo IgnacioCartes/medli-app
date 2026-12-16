@@ -70,34 +70,83 @@ async function bootstrap(): Promise<void> {
     ctx.json({ modules: summaries });
   });
 
+  const getHomeModuleId = (): string =>
+    settings.get('HOME_MODULE_ID') ?? 'media-player';
+
   http.addRoute('GET', '/api/settings', (ctx) => {
     ctx.json({
       settings: {
         FILES_MAX_UPLOAD_MB: config.filesMaxUploadMb,
+        HOME_MODULE_ID: getHomeModuleId(),
       },
     });
   });
 
-  http.addRoute('PUT', '/api/settings', (ctx) => {
-    const body = ctx.body as { FILES_MAX_UPLOAD_MB?: unknown } | undefined;
-    const value = body?.FILES_MAX_UPLOAD_MB;
-    if (
-      typeof value !== 'number' ||
-      !Number.isSafeInteger(value) ||
-      value <= 0
-    ) {
-      ctx.error('FILES_MAX_UPLOAD_MB must be a positive integer', 400);
+  http.addRoute('PUT', '/api/settings', async (ctx) => {
+    const body = ctx.body as
+      { FILES_MAX_UPLOAD_MB?: unknown; HOME_MODULE_ID?: unknown } | undefined;
+    if (!body || typeof body !== 'object') {
+      ctx.error('Settings request body is required', 400);
       return;
     }
 
-    const maxUploadMb = value;
-    settings.set('FILES_MAX_UPLOAD_MB', String(maxUploadMb));
-    config.filesMaxUploadMb = maxUploadMb;
-    events.emit('settings:updated', {
-      key: 'FILES_MAX_UPLOAD_MB',
-      value: maxUploadMb,
+    if (body.FILES_MAX_UPLOAD_MB !== undefined) {
+      const value = body.FILES_MAX_UPLOAD_MB;
+      if (
+        typeof value !== 'number' ||
+        !Number.isSafeInteger(value) ||
+        value <= 0
+      ) {
+        ctx.error('FILES_MAX_UPLOAD_MB must be a positive integer', 400);
+        return;
+      }
+    }
+
+    if (body.HOME_MODULE_ID !== undefined) {
+      const value = body.HOME_MODULE_ID;
+      if (typeof value !== 'string' || value.length === 0) {
+        ctx.error('HOME_MODULE_ID must be a non-empty string', 400);
+        return;
+      }
+
+      if (value !== getHomeModuleId()) {
+        const summary = (await modules.getSummaries()).find(
+          (module) => module.id === value,
+        );
+        if (!summary) {
+          ctx.error(`Unknown home module "${value}"`, 400);
+          return;
+        }
+        if (!summary.uiEntry) {
+          ctx.error(`Module "${value}" does not provide a user interface`, 400);
+          return;
+        }
+        if (summary.status !== 'running') {
+          ctx.error(`Module "${value}" must be running to become Home`, 400);
+          return;
+        }
+      }
+    }
+
+    if (body.FILES_MAX_UPLOAD_MB !== undefined) {
+      const maxUploadMb = body.FILES_MAX_UPLOAD_MB as number;
+      settings.set('FILES_MAX_UPLOAD_MB', String(maxUploadMb));
+      config.filesMaxUploadMb = maxUploadMb;
+      events.emit('settings:updated', {
+        key: 'FILES_MAX_UPLOAD_MB',
+        value: maxUploadMb,
+      });
+    }
+    if (body.HOME_MODULE_ID !== undefined) {
+      settings.set('HOME_MODULE_ID', body.HOME_MODULE_ID as string);
+    }
+
+    ctx.json({
+      settings: {
+        FILES_MAX_UPLOAD_MB: config.filesMaxUploadMb,
+        HOME_MODULE_ID: getHomeModuleId(),
+      },
     });
-    ctx.json({ settings: { FILES_MAX_UPLOAD_MB: maxUploadMb } });
   });
 
   http.addRoute('POST', '/api/modules/:id/start', async (ctx) => {

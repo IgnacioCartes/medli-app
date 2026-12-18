@@ -9,6 +9,7 @@ import type {
   ModuleDefinition,
   ModuleHealth,
   ModuleLogger,
+  ModuleOrigin,
   ModuleStatus,
   ModuleSummary,
   RouteHandler,
@@ -22,13 +23,50 @@ interface ManagedModule {
   lastError: string | null;
   logger: ModuleLogger;
   dataDir: string;
+  origin: ModuleOrigin;
+  uiEntry: string | null;
 }
 
+interface ExternalModuleManifest {
+  apiVersion: number;
+  id: string;
+  server: string;
+  ui?: string;
+}
+
+interface PackageManifest {
+  version?: unknown;
+  medli?: unknown;
+}
+
+const MODULE_API_VERSION = 1;
 const VALID_MODULE_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
 function formatError(err: unknown): string {
   if (err instanceof Error) return err.message;
   return String(err);
+}
+
+function isPathInside(root: string, candidate: string): boolean {
+  const relative = path.relative(root, candidate);
+  return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
+}
+
+function parseExternalManifest(value: unknown): ExternalModuleManifest | null {
+  if (!value || typeof value !== 'object') return null;
+  const manifest = value as Partial<ExternalModuleManifest>;
+  if (
+    manifest.apiVersion !== MODULE_API_VERSION ||
+    typeof manifest.id !== 'string' ||
+    !VALID_MODULE_ID.test(manifest.id) ||
+    typeof manifest.server !== 'string' ||
+    manifest.server.length === 0 ||
+    (manifest.ui !== undefined &&
+      (typeof manifest.ui !== 'string' || manifest.ui.length === 0))
+  ) {
+    return null;
+  }
+  return manifest as ExternalModuleManifest;
 }
 
 function isModuleDefinition(value: unknown): value is ModuleDefinition {
@@ -63,7 +101,10 @@ export class ModuleManager {
     this.logger = options.logger;
   }
 
-  register(definition: ModuleDefinition): void {
+  register(
+    definition: ModuleDefinition,
+    options: { origin?: ModuleOrigin; uiEntry?: string | null } = {},
+  ): void {
     if (!VALID_MODULE_ID.test(definition.id)) {
       throw new Error(
         `Invalid module id "${definition.id}". Use lowercase alphanumeric, "-" or "_".`,
@@ -80,11 +121,13 @@ export class ModuleManager {
       lastError: null,
       logger: createLogger(`mod:${definition.id}`, this.config.logLevel),
       dataDir: path.join(this.config.dataDir, 'modules', definition.id),
+      origin: options.origin ?? 'core',
+      uiEntry: options.uiEntry ?? null,
     };
 
     this.modules.set(definition.id, managed);
     this.logger.info(
-      `Registered module "${definition.id}" v${definition.version}`,
+      `Registered ${managed.origin} module "${definition.id}" v${definition.version}`,
     );
   }
 
@@ -124,9 +167,78 @@ export class ModuleManager {
           );
           continue;
         }
-        this.register(candidate);
+        this.register(candidate, { origin: 'core' });
       } catch (err: unknown) {
         this.logger.error(`Failed to load module "${dir.name}":`, err);
+      }
+    }
+  }
+
+  async loadInstalledFromDirectory(modulesDir: string): Promise<void> {
+    await fs.mkdir(modulesDir, { recursive: true });
+    const entries = (await fs.readdir(modulesDir, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const entry of entries) {
+      const packageRoot = path.join(modulesDir, entry.name);
+      try {
+        const packageJson = JSON.parse(
+          await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8'),
+        ) as PackageManifest;
+        const manifest = parseExternalManifest(packageJson.medli);
+        if (!manifest) {
+          this.logger.warn(
+            `Skipping external module "${entry.name}": invalid or incompatible package.json#medli manifest`,
+          );
+          continue;
+        }
+
+        const serverEntry = path.resolve(packageRoot, manifest.server);
+        if (!isPathInside(packageRoot, serverEntry)) {
+          throw new Error('Server entry must be inside the module package');
+        }
+        const serverStat = await fs.stat(serverEntry);
+        if (!serverStat.isFile()) throw new Error('Server entry is not a file');
+
+        let uiEntry: string | null = null;
+        if (manifest.ui) {
+          const uiFile = path.resolve(packageRoot, manifest.ui);
+          if (!isPathInside(packageRoot, uiFile)) {
+            throw new Error('UI entry must be inside the module package');
+          }
+          const uiStat = await fs.stat(uiFile);
+          if (!uiStat.isFile()) throw new Error('UI entry is not a file');
+          const mountPath = `/installed-modules/${manifest.id}`;
+          this.http.mountStatic(mountPath, path.dirname(uiFile));
+          uiEntry = `${mountPath}/${path.basename(uiFile)}`;
+        }
+
+        const imported = (await import(
+          pathToFileURL(serverEntry).href
+        )) as Record<string, unknown>;
+        const candidate = imported['default'] ?? imported['moduleDefinition'];
+        if (!isModuleDefinition(candidate)) {
+          throw new Error('Server entry does not export a valid ModuleDefinition');
+        }
+        if (candidate.id !== manifest.id) {
+          throw new Error(
+            `Manifest ID "${manifest.id}" does not match exported ID "${candidate.id}"`,
+          );
+        }
+        if (
+          typeof packageJson.version === 'string' &&
+          candidate.version !== packageJson.version
+        ) {
+          throw new Error(
+            `Package version "${packageJson.version}" does not match exported version "${candidate.version}"`,
+          );
+        }
+        this.register(candidate, { origin: 'external', uiEntry });
+      } catch (err: unknown) {
+        this.logger.error(
+          `Failed to load external module "${entry.name}": ${formatError(err)}`,
+        );
       }
     }
   }
@@ -187,9 +299,11 @@ export class ModuleManager {
   async getSummaries(): Promise<ModuleSummary[]> {
     const summaries: ModuleSummary[] = [];
     for (const managed of this.modules.values()) {
-      const [health, uiEntry] = await Promise.all([
+      const [health, coreUiEntry] = await Promise.all([
         this.evaluateHealth(managed),
-        this.resolveUiEntry(managed.definition.id),
+        managed.origin === 'core'
+          ? this.resolveUiEntry(managed.definition.id)
+          : Promise.resolve(null),
       ]);
       summaries.push({
         id: managed.definition.id,
@@ -203,7 +317,9 @@ export class ModuleManager {
         startedAt: managed.startedAt,
         lastError: managed.lastError,
         baseRoute: `/api/modules/${managed.definition.id}`,
-        uiEntry,
+        uiEntry: managed.uiEntry ?? coreUiEntry,
+        origin: managed.origin,
+        removable: managed.origin === 'external',
       });
     }
     return summaries;

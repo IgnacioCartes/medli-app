@@ -1,6 +1,6 @@
 # Creating and extending modules
 
-Medli Amp discovers modules by filesystem convention. There is no central registry to update.
+Medli Amp discovers modules by filesystem convention. There is no central registry to update. Modules can either be bundled core modules in this repository or external packages maintained and released independently.
 
 ## Backend module structure
 
@@ -302,6 +302,67 @@ A separate HTML fragment is optional. The Files module fetches `public/modules/f
 
 Frontend files are served directly and are not compiled or bundled. Reuse shared classes from `public/styles.css`, add global styles there, or load module-specific CSS from the view.
 
+## External module packages
+
+External modules are immediate child directories of `INSTALLED_MODULES_DIR`, which defaults to `data/installed-modules`. Core modules such as `files` and `media-player` remain bundled in this repository and continue to use the structure described above.
+
+Each external directory must be a built, self-contained Node.js package:
+
+```text
+data/installed-modules/example/
+├── package.json
+├── dist/
+│   └── index.js
+└── public/
+    ├── view.js
+    └── view.css
+```
+
+Its `package.json` must declare the Medli manifest:
+
+```json
+{
+  "name": "@example/medli-module-example",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "peerDependencies": {
+    "medli-amp": ">=0.1.0"
+  },
+  "medli": {
+    "apiVersion": 1,
+    "id": "example",
+    "server": "./dist/index.js",
+    "ui": "./public/view.js"
+  }
+}
+```
+
+`ui` is optional. Both entry paths must remain inside the package directory and must name existing files. The manifest ID must match the backend definition ID, and the package version must match the definition version. Packages with an unsupported `apiVersion` are skipped.
+
+TypeScript packages can import the public contract from the application package:
+
+```ts
+import type {
+  ModuleContext,
+  ModuleDefinition,
+} from 'medli-amp/module-api';
+```
+
+Build external TypeScript before installing it; the external loader executes the declared JavaScript entry and does not compile packages. Include all runtime dependencies in the package installation or bundle them into the server entry.
+
+External UI files are served under `/installed-modules/<id>/`. The directory containing the declared `ui` entry is mounted, allowing sibling CSS and assets to be loaded using relative URLs. Core UI files continue to be served under `/modules/<id>/`.
+
+To install a package manually, extract or clone its release into its own child directory and restart Medli Amp:
+
+```sh
+mkdir -p data/installed-modules
+# Place the built package at data/installed-modules/example
+npm start
+```
+
+Application deployments may replace `dist/` and `public/` without replacing `data/installed-modules/`, so external packages and module runtime data survive core application updates. External modules execute in the main Node.js process and must be treated as trusted code.
+
 ## Module checklist
 
 1. Create `src/modules/<id>/index.ts`.
@@ -323,3 +384,5 @@ Frontend files are served directly and are not compiled or bundled. Reuse shared
 - Route registration cannot be undone.
 - Event contracts are convention-based.
 - JavaScript modules loaded outside TypeScript receive only shallow runtime validation.
+- External modules are trusted code and are not process or filesystem sandboxes.
+- Installation, update, and removal are currently manual; the API reports external modules as removable so a future management UI can expose those operations.

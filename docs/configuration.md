@@ -9,7 +9,8 @@ Medli Amp's startup configuration is read from environment variables. Runtime op
 | `PORT`                   | `8800`                          | HTTP or HTTPS port, from 1 through 65535                       |
 | `HOST`                   | `127.0.0.1`                     | Address on which the server listens                            |
 | `DATA_DIR`               | `<project>/data`                | Persistent application data directory                          |
-| `MODULES_DIR`            | `src/modules` or `dist/modules` | Directory scanned for backend modules                          |
+| `MODULES_DIR`            | `src/modules` or `dist/modules` | Directory scanned for bundled core modules                     |
+| `INSTALLED_MODULES_DIR`  | `<project>/data/installed-modules` | Directory scanned for external module packages              |
 | `PUBLIC_DIR`             | `<project>/public`              | Directory served as static browser content                     |
 | `LOG_LEVEL`              | `info`                          | Minimum log level: `debug`, `info`, `warn`, or `error`         |
 | `ALLOW_INSECURE_NETWORK` | `false`                         | Required acknowledgement when `HOST` is not a loopback address |
@@ -92,6 +93,7 @@ The application derives its root and module paths from the location of the runni
 - Direct source execution discovers `src/modules`.
 - Compiled execution discovers `dist/modules`.
 - Both modes default to the project-level `data` and `public` directories.
+- External packages are discovered under `<DATA_DIR>/installed-modules` by default. `INSTALLED_MODULES_DIR` can override this independently.
 
 Each module receives a storage directory at:
 

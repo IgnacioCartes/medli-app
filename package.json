@@ -4,18 +4,24 @@
   "description": "Local audio and video library, streaming server, and browser player",
   "type": "module",
   "main": "dist/main.js",
+  "exports": {
+    "./module-api": {
+      "types": "./dist/core/types.d.ts",
+      "default": "./dist/core/types.js"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
+    "test": "npm run test:typecheck && node --import tsx --test --test-concurrency=1 test/*.test.ts",
+    "test:coverage": "node --import tsx --test --test-concurrency=1 --experimental-test-coverage test/*.test.ts",
+    "test:typecheck": "tsc -p tsconfig.test.json",
     "security:check": "npm audit --audit-level=high",
     "start": "node dist/main.js",
     "dev": "tsx watch src/main.ts",
     "start:native": "tsx src/main.ts",
     "ssh": "ssh phoneserver",
     "termux:setup": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && npm run build && ssh phoneserver \"mkdir -p ~/medli-amp/scripts\" && scp -r dist public package.json package-lock.json phoneserver:~/medli-amp/ && scp scripts/setup-termux-pm2.sh phoneserver:~/medli-amp/scripts/ && ssh -t phoneserver \"bash ~/medli-amp/scripts/setup-termux-pm2.sh ~/medli-amp\"",
-    "test": "npm run test:typecheck && node --import tsx --test --test-concurrency=1 test/*.test.ts",
-    "test:coverage": "node --import tsx --test --test-concurrency=1 --experimental-test-coverage test/*.test.ts",
-    "test:typecheck": "tsc -p tsconfig.test.json",
     "termux:deploy": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && npm run build && ssh phoneserver \"rm -rf ~/medli-amp/dist ~/medli-amp/public\" && scp -r dist public package.json package-lock.json phoneserver:~/medli-amp/ && ssh phoneserver \"export PATH=/data/data/com.termux/files/usr/bin:\\$PATH && HOST=0.0.0.0 ALLOW_INSECURE_NETWORK=true pm2 restart medli-amp --update-env\""
   },
   "engines": {

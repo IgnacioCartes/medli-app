@@ -104,6 +104,10 @@ export function loadConfig(): ServerConfig {
     process.env['ALLOW_INSECURE_NETWORK'],
   );
 
+  const dataDir = path.resolve(
+    process.env['DATA_DIR'] ?? path.join(ROOT_DIR, 'data'),
+  );
+
   if (!isLoopbackHost(host)) {
     if (!allowInsecureNetwork) {
       throw new Error(
@@ -123,11 +127,13 @@ export function loadConfig(): ServerConfig {
   return {
     port: parsePort(process.env['PORT'], 8800),
     host,
-    dataDir: path.resolve(
-      process.env['DATA_DIR'] ?? path.join(ROOT_DIR, 'data'),
-    ),
+    dataDir,
     modulesDir: path.resolve(
       process.env['MODULES_DIR'] ?? path.join(SRC_OR_DIST_DIR, 'modules'),
+    ),
+    installedModulesDir: path.resolve(
+      process.env['INSTALLED_MODULES_DIR'] ??
+        path.join(dataDir, 'installed-modules'),
     ),
     publicDir: path.resolve(
       process.env['PUBLIC_DIR'] ?? path.join(ROOT_DIR, 'public'),

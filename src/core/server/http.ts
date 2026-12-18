@@ -24,6 +24,11 @@ interface CompiledRoute {
   rawBody: boolean;
 }
 
+interface StaticMount {
+  urlPrefix: string;
+  directory: string;
+}
+
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -122,6 +127,7 @@ async function readJsonBody(
 
 export class HttpServer {
   private readonly routes: CompiledRoute[] = [];
+  private readonly staticMounts: StaticMount[] = [];
   private readonly server: http.Server | https.Server;
   private readonly publicDir: string;
   private readonly maxBodyBytes: number;
@@ -169,6 +175,17 @@ export class HttpServer {
     this.server.requestTimeout = 120_000;
     this.server.keepAliveTimeout = 5_000;
     this.server.maxRequestsPerSocket = 100;
+  }
+
+  mountStatic(rawUrlPrefix: string, directory: string): void {
+    const urlPrefix = normalizePath(rawUrlPrefix);
+    if (urlPrefix === '/' || urlPrefix.startsWith('/api/')) {
+      throw new Error(`Invalid static mount prefix "${urlPrefix}"`);
+    }
+    if (this.staticMounts.some((mount) => mount.urlPrefix === urlPrefix)) {
+      throw new Error(`Duplicate static mount prefix "${urlPrefix}"`);
+    }
+    this.staticMounts.push({ urlPrefix, directory: path.resolve(directory) });
   }
 
   addRoute(
@@ -376,6 +393,8 @@ export class HttpServer {
       }
 
       if (method === 'GET' && !pathname.startsWith('/api/')) {
+        const servedFromMount = await this.tryServeStaticMount(pathname, res);
+        if (servedFromMount) return;
         const served = await this.tryServeStatic(pathname, res);
         if (served) return;
       }
@@ -522,18 +541,41 @@ export class HttpServer {
     return origin !== `${protocol}://${host}`;
   }
 
+  private async tryServeStaticMount(
+    pathname: string,
+    res: http.ServerResponse,
+  ): Promise<boolean> {
+    for (const mount of this.staticMounts) {
+      if (
+        pathname !== mount.urlPrefix &&
+        !pathname.startsWith(`${mount.urlPrefix}/`)
+      ) {
+        continue;
+      }
+      const relativePath = pathname.slice(mount.urlPrefix.length).replace(/^\//, '');
+      return this.tryServeFile(mount.directory, relativePath, res);
+    }
+    return false;
+  }
+
   private async tryServeStatic(
     pathname: string,
     res: http.ServerResponse,
   ): Promise<boolean> {
     const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1);
-    const resolved = path.resolve(this.publicDir, relativePath);
+    return this.tryServeFile(this.publicDir, relativePath, res);
+  }
 
-    // Prevent directory traversal outside publicDir
-    const safePrefix = this.publicDir.endsWith(path.sep)
-      ? this.publicDir
-      : `${this.publicDir}${path.sep}`;
-    if (resolved !== this.publicDir && !resolved.startsWith(safePrefix)) {
+  private async tryServeFile(
+    rootDirectory: string,
+    relativePath: string,
+    res: http.ServerResponse,
+  ): Promise<boolean> {
+    const resolved = path.resolve(rootDirectory, relativePath);
+    const safePrefix = rootDirectory.endsWith(path.sep)
+      ? rootDirectory
+      : `${rootDirectory}${path.sep}`;
+    if (resolved === rootDirectory || !resolved.startsWith(safePrefix)) {
       return false;
     }
 

@@ -179,8 +179,9 @@ async function bootstrap(): Promise<void> {
     ctx.json({ id, restarted: ok }, ok ? 200 : 500);
   });
 
-  // Discover, initialize, and start isolated modules
+  // Core modules ship with the app; external modules live in persistent storage.
   await modules.loadFromDirectory(config.modulesDir);
+  await modules.loadInstalledFromDirectory(config.installedModulesDir);
   await modules.initAll();
   await modules.startAll();
 

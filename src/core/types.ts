@@ -88,6 +88,7 @@ export interface ServerConfig {
   host: string;
   dataDir: string;
   modulesDir: string;
+  installedModulesDir: string;
   publicDir: string;
   logLevel: LogLevel;
   maxBodyBytes: number;
@@ -121,6 +122,8 @@ export interface ModuleDefinition {
   health?(): ModuleHealth | Promise<ModuleHealth>;
 }
 
+export type ModuleOrigin = 'core' | 'external';
+
 export interface ModuleSummary {
   id: string;
   name: string;
@@ -134,4 +137,6 @@ export interface ModuleSummary {
   lastError: string | null;
   baseRoute: string;
   uiEntry: string | null;
+  origin: ModuleOrigin;
+  removable: boolean;
 }

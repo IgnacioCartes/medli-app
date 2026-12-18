@@ -62,7 +62,8 @@ medli-amp/
 │   ├── styles.css            # Shared styles
 │   └── modules/             # Optional frontend module views
 ├── data/
-│   └── modules/             # Runtime data, separated by module ID
+│   ├── modules/             # Runtime data, separated by module ID
+│   └── installed-modules/   # Independently maintained external modules
 ├── docs/                    # Detailed documentation
 └── dist/                    # Compiled server output
 ```
@@ -88,7 +89,7 @@ A module with the ID `example` receives:
 - Scoped logger: `mod:example`
 - Access to the shared event bus
 
-If `public/modules/example/view.js` exists, the dashboard discovers it automatically and adds the module to the sidebar. No central registry needs to be edited.
+If `public/modules/example/view.js` exists, the dashboard discovers it automatically and adds the module to the sidebar. Independently maintained packages can also be installed under `data/installed-modules/`; their declared UI assets are mounted automatically. No central registry needs to be edited.
 
 See [Creating modules](docs/modules.md) for a complete example.
 
